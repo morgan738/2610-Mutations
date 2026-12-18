@@ -34,6 +34,33 @@ let singleRecipe = null;
 
 const recipeList = document.querySelector("#recipeList");
 const singleRep = document.querySelector("#singleRep");
+const recipeForm = document.querySelector("#recipeForm");
+
+const deleteRecipe = async (id) => {
+  try {
+    await fetch(
+      `https://fsa-crud-2aa9294fe819.herokuapp.com/api/2610-ftb-ct-web-pt/recipes/${id}`,
+      {
+        method: "DELETE",
+      },
+    );
+    recipes = recipes.filter((element) => {
+      return element.id !== id * 1;
+    });
+    singleRecipe = null;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+singleRep.addEventListener("click", async (event) => {
+  if (event.target.classList.contains("deleteButton")) {
+    await deleteRecipe(event.target.id);
+    //wahtever code comes after
+    //tell your user its done deleting
+    render();
+  }
+});
 
 recipeList.addEventListener("click", async (event) => {
   if (event.target.classList.contains("rName")) {
@@ -47,6 +74,42 @@ recipeList.addEventListener("click", async (event) => {
 
     render();
   }
+});
+
+const createRecipe = async (newRecipe) => {
+  try {
+    const response = await fetch(
+      "https://fsa-crud-2aa9294fe819.herokuapp.com/api/2610-ftb-ct-web-pt/recipes",
+      {
+        method: "POST",
+        headers: {
+          "Content-type": "application/json",
+        },
+        body: JSON.stringify(newRecipe),
+      },
+    );
+    const { data } = await response.json();
+    console.log(data);
+    recipes.push(data);
+    //await fetchRecipes()
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+recipeForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const formData = new FormData(recipeForm);
+  const newRecipe = {
+    name: formData.get("repName"),
+    imageUrl: formData.get("imageUrl"),
+    description: formData.get("description"),
+  };
+  console.log(newRecipe);
+  recipeForm.reset();
+  await createRecipe(newRecipe);
+
+  render();
 });
 
 const fetchRecipes = async () => {
@@ -95,6 +158,8 @@ const render = () => {
             <h2>${singleRecipe.name}</h2>
             <p>${singleRecipe.description}</p>
             <img src=${singleRecipe.imageUrl}/>
+            <br/>
+            <button class="deleteButton" id=${singleRecipe.id} >Delete</button>
         </div>
       `;
   }
